@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin: Analytical Reports (A5)</h2>
+
+<div class="card">
+    <h3 style="margin-top:0;">1. Sales Summary</h3>
+    <p><strong>Orders:</strong> {{ sales.total_orders }} &bull; <strong>Gross Sales:</strong> {{ "{:,.2f}".format(sales.gross_sales) }} EGP &bull; <strong>Discounts:</strong> -{{ "{:,.2f}".format(sales.total_discounts) }} EGP &bull; <strong>Net Revenue:</strong> {{ "{:,.2f}".format(sales.net_revenue) }} EGP</p>
+    <table>
+        <thead><tr><th>Month</th><th>Orders</th><th>Gross Sales</th></tr></thead>
+        <tbody>{% for m in monthly %}<tr><td>{{ m.month }}</td><td>{{ m.orders }}</td><td>{{ "{:,.2f}".format(m.gross) }} EGP</td></tr>{% endfor %}</tbody>
+    </table>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top:0;">2. Top Customers</h3>
+        <table>
+            <thead><tr><th>Customer</th><th>Orders</th><th>Net Spent</th></tr></thead>
+            <tbody>{% for c in top_customers %}<tr><td>{{ c.full_name }}</td><td>{{ c.orders }}</td><td><strong>{{ "{:,.2f}".format(c.net_spent) }} EGP</strong></td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h3 style="margin-top:0;">3. Best Sellers</h3>
+        <table>
+            <thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
+            <tbody>{% for b in best_sellers %}<tr><td>{{ b.name }}</td><td>{{ b.units_sold }}</td><td>{{ "{:,.2f}".format(b.revenue) }} EGP</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top:0;">4. Pending Supplier Orders</h3>
+        <table>
+            <thead><tr><th>#</th><th>Product</th><th>Supplier</th><th>Qty</th></tr></thead>
+            <tbody>{% for s in pending_so %}<tr><td>#{{ s.supplier_order_id }}</td><td>{{ s.product_name }}</td><td>{{ s.supplier_name }}</td><td>+{{ s.quantity }}</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h3 style="margin-top:0;">5. Promo Code Usage</h3>
+        <table>
+            <thead><tr><th>Code</th><th>Used</th><th>Total Discount</th></tr></thead>
+            <tbody>{% for p in promo_usage %}<tr><td><code>{{ p.code }}</code></td><td>{{ p.times_used }}</td><td>-{{ "{:,.2f}".format(p.total_discount) }} EGP</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

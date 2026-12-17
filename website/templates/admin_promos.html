@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin: Promo Codes (A4)</h2>
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top:0;">Existing Promo Codes</h3>
+        <table>
+            <thead><tr><th>Code</th><th>Rule</th><th>Min Order</th><th>Used</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for p in promos %}
+                <tr>
+                    <td><code>{{ p.code }}</code></td>
+                    <td>{{ p.discount_value }}{{ '%' if p.discount_type=='percent' else ' EGP' }}</td>
+                    <td>{{ "{:,.0f}".format(p.min_order) }} EGP</td>
+                    <td>{{ p.times_used }} / {{ p.max_uses or '∞' }}</td>
+                    <td><span class="badge {% if p.is_active %}b-ok{% else %}b-err{% endif %}">{{ 'Active' if p.is_active else 'Off' }}</span></td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin_toggle_promo', pid=p.promo_id) }}">
+                            <button class="btn btn-outline" type="submit">Toggle</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h3 style="margin-top:0;">Create Promo Code</h3>
+        <form method="post">
+            <label>Code<input type="text" name="code" placeholder="SUMMER15" required></label>
+            <label>Type<select name="discount_type"><option value="percent">Percent (%)</option><option value="fixed">Fixed (EGP)</option></select></label>
+            <label>Value<input type="number" step="0.01" min="0.01" name="discount_value" required></label>
+            <label>Min Order (EGP)<input type="number" step="0.01" min="0" name="min_order" value="0"></label>
+            <label>Max Uses (Optional)<input type="number" min="1" name="max_uses"></label>
+            <label>Expires At<input type="datetime-local" name="expires_at" value="2027-12-31T23:59" required></label>
+            <label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" name="is_active" value="1" checked style="width:auto;"> Active</label>
+            <button class="btn btn-primary" type="submit">Create Promo</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

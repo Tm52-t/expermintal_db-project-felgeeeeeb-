@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin: Supplier Orders (A3)</h2>
+<div class="card">
+    <table>
+        <thead><tr><th>#</th><th>Product</th><th>Supplier</th><th>Ordered Qty</th><th>Current Stock</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for o in orders %}
+            <tr>
+                <td>#{{ o.supplier_order_id }}</td>
+                <td><strong>{{ o.product_name }}</strong></td>
+                <td>{{ o.supplier_name }}</td>
+                <td>+{{ o.quantity }}</td>
+                <td>{{ o.current_stock }}</td>
+                <td><span class="badge {% if o.status == 'received' %}b-ok{% else %}b-warn{% endif %}">{{ o.status }}</span></td>
+                <td>
+                    {% if o.status == 'pending' %}
+                    <form method="post" action="{{ url_for('admin_confirm_supplier', soid=o.supplier_order_id) }}">
+                        <button class="btn btn-success" type="submit">Confirm Arrival (+Stock)</button>
+                    </form>
+                    {% else %}
+                    <small>{{ o.received_at }}</small>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

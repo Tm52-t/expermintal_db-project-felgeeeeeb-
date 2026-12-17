@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:440px; margin:20px auto;">
+    <h2 style="margin-top:0;">Sign In</h2>
+    <form method="post">
+        <label>Email<input type="email" name="email" required></label>
+        <label>Password<input type="password" name="password" required></label>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Log In</button>
+    </form>
+    <p style="font-size:0.85rem; color:#475569; margin-top:14px;">
+        Demo Admin: <code>admin@zanussi.eg</code> / <code>Admin@123</code><br>
+        Demo Customer: <code>sara@example.com</code> / <code>Customer@123</code>
+    </p>
+</div>
+{% endblock %}

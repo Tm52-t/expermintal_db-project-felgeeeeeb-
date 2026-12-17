@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Shopping Cart</h2>
+{% if items %}
+<div class="card">
+    <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line Total</th><th></th></tr></thead>
+        <tbody>
+        {% for it in items %}
+            <tr>
+                <td><strong>{{ it.name }}</strong> ({{ it.stock }} in stock)</td>
+                <td>{{ "{:,.2f}".format(it.price) }} EGP</td>
+                <td>
+                    <form class="row" method="post" action="{{ url_for('cart_update') }}">
+                        <input type="hidden" name="product_id" value="{{ it.product_id }}">
+                        <input type="number" name="quantity" value="{{ it.quantity }}" min="0" max="{{ it.stock }}" style="width:72px; margin:0;">
+                        <button class="btn btn-outline" type="submit">Update</button>
+                    </form>
+                </td>
+                <td><strong>{{ "{:,.2f}".format(it.line_total) }} EGP</strong></td>
+                <td>
+                    <form method="post" action="{{ url_for('cart_update') }}">
+                        <input type="hidden" name="product_id" value="{{ it.product_id }}"><input type="hidden" name="quantity" value="0">
+                        <button class="btn btn-outline" type="submit">Remove</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+        <strong>Subtotal: {{ "{:,.2f}".format(total) }} EGP</strong>
+        <a class="btn btn-primary" href="{{ url_for('checkout') }}">Proceed to Checkout &rarr;</a>
+    </div>
+</div>
+{% else %}
+<div class="card"><p>Your cart is empty. <a href="{{ url_for('catalog') }}">Browse appliances</a>.</p></div>
+{% endif %}
+{% endblock %}

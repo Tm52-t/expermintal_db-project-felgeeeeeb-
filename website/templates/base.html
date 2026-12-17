@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Zanussi Lite Store{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <div class="wrap">
+        <a class="brand" href="{{ url_for('catalog') }}"><span>ZANUSSI</span> Lite Store</a>
+        <nav>
+            <a href="{{ url_for('catalog') }}">Catalog</a>
+            {% if session.get('role') == 'customer' %}
+                <a href="{{ url_for('cart') }}">Cart ({{ nav_cart_qty }})</a>
+                <a href="{{ url_for('orders') }}">My Orders</a>
+                <a href="{{ url_for('profile') }}">Profile</a>
+            {% elif session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin_products') }}">Products</a>
+                <a href="{{ url_for('admin_stock') }}">Stock</a>
+                <a href="{{ url_for('admin_supplier_orders') }}">Supplier Orders</a>
+                <a href="{{ url_for('admin_promos') }}">Promos</a>
+                <a href="{{ url_for('admin_reports') }}">Reports</a>
+                <a href="{{ url_for('profile') }}">Profile</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}">Sign Up</a>
+            {% endif %}
+            {% if session.get('user_id') %}
+                <form method="post" action="{{ url_for('logout') }}" style="display:inline;">
+                    <button type="submit">Logout ({{ session['full_name'].split()[0] }})</button>
+                </form>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

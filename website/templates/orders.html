@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Past Orders</h2>
+{% for o in orders %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <strong>Order #{{ o.order_id }} &mdash; {{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</strong>
+        <span><span class="badge b-ok">{{ o.status }}</span> &bull; {{ o.payment_method }}</span>
+    </div>
+    <p style="font-size:0.86rem; color:#475569;">Ship to: {{ o.shipping_address }}</p>
+    <table>
+        <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        {% for it in items_map.get(o.order_id, []) %}
+            <tr><td>{{ it.name }}</td><td>{{ it.quantity }}</td><td>{{ "{:,.2f}".format(it.unit_price) }}</td><td>{{ "{:,.2f}".format(it.quantity * it.unit_price) }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p style="text-align:right; margin-bottom:0;">
+        Subtotal: {{ "{:,.2f}".format(o.subtotal) }} EGP
+        {% if o.promo_code %} | Promo <code>{{ o.promo_code }}</code>: -{{ "{:,.2f}".format(o.discount_amount) }} EGP{% endif %}
+        | <strong>Paid: {{ "{:,.2f}".format(o.final_total) }} EGP</strong>
+    </p>
+</div>
+{% else %}
+<div class="card"><p>No orders yet.</p></div>
+{% endfor %}
+{% endblock %}

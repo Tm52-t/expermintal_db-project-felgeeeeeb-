@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('catalog') }}">&larr; Back to Catalog</a></p>
+<div class="card">
+    <span class="badge b-ok">{{ p.category }}</span>
+    <h1 style="margin:8px 0;">{{ p.name }}</h1>
+    <p>{{ p.description }}</p>
+    <p>Supplier: <strong>{{ p.supplier_name }}</strong> &bull; Stock: <strong>{{ p.stock }}</strong></p>
+    <h2>{{ "{:,.2f}".format(p.price) }} EGP</h2>
+    {% if session.get('role') != 'admin' %}
+    <form class="row" method="post" action="{{ url_for('cart_add') }}">
+        <input type="hidden" name="product_id" value="{{ p.product_id }}">
+        <input type="number" name="quantity" value="1" min="1" max="{{ [p.stock, 1]|max }}" style="width:90px;">
+        <button class="btn btn-primary" type="submit" {% if p.stock == 0 %}disabled{% endif %}>Add to Cart</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
