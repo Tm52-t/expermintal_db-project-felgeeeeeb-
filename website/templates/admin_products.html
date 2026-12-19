@@ -1,45 +1,86 @@
 {% extends "base.html" %}
+{% block title %}Admin Products — Zanussi Lite Store{% endblock %}
 {% block content %}
-<h2>Admin: Products (A1)</h2>
-<div class="grid-2">
-    <div class="card">
-        <h3 style="margin-top:0;">{% if edit_prod %}Edit Product #{{ edit_prod.product_id }}{% else %}Add New Product{% endif %}</h3>
+<div class="page-header">
+    <div>
+        <h2>Admin: Products (A1)</h2>
+        <p class="page-subtitle">Add new appliances, edit pricing &amp; thresholds, or toggle active status.</p>
+    </div>
+    <span class="badge b-info">{{ products | length }} products</span>
+</div>
+
+<div class="checkout-grid">
+    <div class="card card-table">
+        <h3>Catalog List</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in products %}
+                {% set img = product_img(p.product_id) %}
+                <tr>
+                    <td>
+                        <div class="item-cell">
+                            {% if img %}
+                                <img class="thumb" src="{{ img }}" alt="{{ p.name }}">
+                            {% endif %}
+                            <div>
+                                <strong>{{ p.name }}</strong>
+                                <div class="muted" style="font-size:0.78rem;">{{ p.category }} &bull; {{ p.supplier_name }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="num">{{ "{:,.0f}".format(p.price) }} EGP</td>
+                    <td class="num">{{ p.stock }}</td>
+                    <td>
+                        <span class="badge {% if p.is_active %}b-ok{% else %}b-err{% endif %}">
+                            <span class="badge-dot"></span>{{ 'Active' if p.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td style="text-align:right;">
+                        <a class="btn btn-outline btn-sm" href="{{ url_for('admin_products', edit=p.product_id) }}">Edit</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card sticky-card">
+        <h3>{% if edit_prod %}Edit Product #{{ edit_prod.product_id }}{% else %}Add New Product{% endif %}</h3>
         <form method="post">
             {% if edit_prod %}<input type="hidden" name="product_id" value="{{ edit_prod.product_id }}">{% endif %}
             <label>Name<input type="text" name="name" value="{{ edit_prod.name if edit_prod else '' }}" required></label>
             <label>Category<input type="text" name="category" value="{{ edit_prod.category if edit_prod else '' }}" required></label>
             <label>Supplier
                 <select name="supplier_id">
-                    {% for s in suppliers %}<option value="{{ s.supplier_id }}" {% if edit_prod and edit_prod.supplier_id == s.supplier_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                    {% for s in suppliers %}
+                        <option value="{{ s.supplier_id }}" {% if edit_prod and edit_prod.supplier_id == s.supplier_id %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
                 </select>
             </label>
-            <div class="grid-2">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                 <label>Price (EGP)<input type="number" step="0.01" min="0.01" name="price" value="{{ edit_prod.price if edit_prod else '' }}" required></label>
                 <label>Stock<input type="number" min="0" name="stock" value="{{ edit_prod.stock if edit_prod else 10 }}" required></label>
             </div>
             <label>Reorder Level<input type="number" min="0" name="reorder_level" value="{{ edit_prod.reorder_level if edit_prod else 4 }}" required></label>
             <label>Description<textarea name="description" rows="2" required>{{ edit_prod.description if edit_prod else '' }}</textarea></label>
-            <label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" name="is_active" value="1" {% if not edit_prod or edit_prod.is_active %}checked{% endif %} style="width:auto;"> Active</label>
-            <button class="btn btn-primary" type="submit">{% if edit_prod %}Update Product{% else %}Create Product{% endif %}</button>
-            {% if edit_prod %}<a class="btn btn-outline" href="{{ url_for('admin_products') }}">Cancel</a>{% endif %}
+            <label class="checkbox-row">
+                <input type="checkbox" name="is_active" value="1" {% if not edit_prod or edit_prod.is_active %}checked{% endif %}>
+                <span>Active (visible in customer catalog)</span>
+            </label>
+            <div class="row">
+                <button class="btn btn-primary" style="flex:1;" type="submit">{% if edit_prod %}Update Product{% else %}Create Product{% endif %}</button>
+                {% if edit_prod %}<a class="btn btn-outline" href="{{ url_for('admin_products') }}">Cancel</a>{% endif %}
+            </div>
         </form>
-    </div>
-    <div class="card">
-        <h3 style="margin-top:0;">Catalog List</h3>
-        <table>
-            <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
-            <tbody>
-            {% for p in products %}
-                <tr>
-                    <td><strong>{{ p.name }}</strong><br><small>{{ p.category }} &bull; {{ p.supplier_name }}</small></td>
-                    <td>{{ "{:,.0f}".format(p.price) }} EGP</td>
-                    <td>{{ p.stock }}</td>
-                    <td><span class="badge {% if p.is_active %}b-ok{% else %}b-err{% endif %}">{{ 'Active' if p.is_active else 'Inactive' }}</span></td>
-                    <td><a class="btn btn-outline" href="{{ url_for('admin_products', edit=p.product_id) }}">Edit</a></td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
     </div>
 </div>
 {% endblock %}

@@ -1,34 +1,72 @@
 {% extends "base.html" %}
+{% block title %}Checkout &amp; Payment — Zanussi Lite Store{% endblock %}
 {% block content %}
-<h2>Checkout &amp; Payment</h2>
-<div class="grid-2">
+<div class="page-header">
+    <div>
+        <h2>Checkout &amp; Payment</h2>
+        <p class="page-subtitle">Orders are placed inside an ACID transaction with stock &amp; promo triggers.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('cart') }}">&larr; Back to Cart</a>
+</div>
+
+<div class="checkout-grid">
     <div class="card">
+        <h3>Delivery &amp; Payment Details</h3>
         <form method="post">
-            <label>Shipping Address<input type="text" name="shipping_address" value="{{ addr }}" required></label>
+            <label>Shipping Address
+                <input type="text" name="shipping_address" value="{{ addr }}" required>
+            </label>
             <label>Payment Method
                 <select name="payment_method">
-                    {% for m in methods %}<option value="{{ m }}" {% if selected_pm == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+                    {% for m in methods %}
+                        <option value="{{ m }}" {% if selected_pm == m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
                 </select>
             </label>
-            <div class="row" style="margin-bottom:12px;">
-                <label style="flex:1; margin:0;">Promo Code (Optional)<input type="text" name="promo_code" value="{{ promo_code }}" placeholder="ZANUSSI10 or SAVE500"></label>
+            <div class="row" style="margin-bottom:16px;">
+                <label style="flex:1; margin:0; min-width:180px;">Promo Code (Optional)
+                    <input type="text" name="promo_code" value="{{ promo_code }}" placeholder="ZANUSSI10 or SAVE500">
+                </label>
                 <button class="btn btn-outline" type="submit" name="action" value="apply_promo">Apply Promo</button>
             </div>
-            <button class="btn btn-primary" style="width:100%;" type="submit" name="action" value="place">Confirm &amp; Pay {{ "{:,.2f}".format(final) }} EGP</button>
+            <button class="btn btn-primary" style="width:100%; padding:12px;" type="submit" name="action" value="place">
+                Confirm &amp; Pay {{ "{:,.2f}".format(final) }} EGP
+            </button>
         </form>
+        <div class="demo-box">
+            Demo promo codes: <code>ZANUSSI10</code> (10% off), <code>SAVE500</code> (500 EGP off), <code>OLD2025</code> (expired trigger test).
+        </div>
     </div>
-    <div class="card">
-        <h3 style="margin-top:0;">Order Summary</h3>
+
+    <div class="card sticky-card">
+        <h3>Order Summary</h3>
         {% for it in items %}
-            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-                <span>{{ it.quantity }}x {{ it.name }}</span>
-                <strong>{{ "{:,.2f}".format(it.line_total) }} EGP</strong>
+            {% set img = product_img(it.product_id) %}
+            <div class="summary-line" style="margin-bottom:12px;">
+                <div class="item-cell" style="min-width:0;">
+                    {% if img %}
+                        <img class="thumb" src="{{ img }}" alt="{{ it.name }}" style="width:40px; height:40px;">
+                    {% endif %}
+                    <span style="font-size:0.84rem;"><strong>{{ it.quantity }}x</strong> {{ it.name }}</span>
+                </div>
+                <strong class="num">{{ "{:,.2f}".format(it.line_total) }} EGP</strong>
             </div>
         {% endfor %}
         <hr>
-        <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><span>{{ "{:,.2f}".format(subtotal) }} EGP</span></div>
-        {% if discount > 0 %}<div style="display:flex; justify-content:space-between; color:#15803D;"><span>Discount ({{ promo_code }})</span><strong>-{{ "{:,.2f}".format(discount) }} EGP</strong></div>{% endif %}
-        <div style="display:flex; justify-content:space-between; font-size:1.15rem; margin-top:8px;"><strong>Total</strong><strong>{{ "{:,.2f}".format(final) }} EGP</strong></div>
+        <div class="summary-line">
+            <span class="muted">Subtotal</span>
+            <span class="num">{{ "{:,.2f}".format(subtotal) }} EGP</span>
+        </div>
+        {% if discount > 0 %}
+            <div class="summary-line" style="color:var(--ok-fg);">
+                <span>Discount (<code>{{ promo_code }}</code>)</span>
+                <strong class="num">-{{ "{:,.2f}".format(discount) }} EGP</strong>
+            </div>
+        {% endif %}
+        <div class="summary-line summary-total">
+            <span>Total</span>
+            <span class="num">{{ "{:,.2f}".format(final) }} EGP</span>
+        </div>
     </div>
 </div>
 {% endblock %}

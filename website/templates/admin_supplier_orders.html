@@ -1,25 +1,55 @@
 {% extends "base.html" %}
+{% block title %}Admin Supplier Orders — Zanussi Lite Store{% endblock %}
 {% block content %}
-<h2>Admin: Supplier Orders (A3)</h2>
-<div class="card">
+<div class="page-header">
+    <div>
+        <h2>Admin: Supplier Orders (A3)</h2>
+        <p class="page-subtitle">Confirming arrival triggers <code>trg_supplier_receive</code> to increment product stock automatically.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin_stock') }}">&larr; Back to Stock</a>
+</div>
+
+<div class="card card-table">
     <table>
-        <thead><tr><th>#</th><th>Product</th><th>Supplier</th><th>Ordered Qty</th><th>Current Stock</th><th>Status</th><th>Action</th></tr></thead>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Supplier</th>
+                <th>Ordered Qty</th>
+                <th>Current Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
         <tbody>
         {% for o in orders %}
+            {% set img = product_img(o.product_id) %}
             <tr>
-                <td>#{{ o.supplier_order_id }}</td>
-                <td><strong>{{ o.product_name }}</strong></td>
+                <td class="num"><strong>#{{ o.supplier_order_id }}</strong></td>
+                <td>
+                    <div class="item-cell">
+                        {% if img %}
+                            <img class="thumb" src="{{ img }}" alt="{{ o.product_name }}" style="width:36px; height:36px;">
+                        {% endif %}
+                        <strong>{{ o.product_name }}</strong>
+                    </div>
+                </td>
                 <td>{{ o.supplier_name }}</td>
-                <td>+{{ o.quantity }}</td>
-                <td>{{ o.current_stock }}</td>
-                <td><span class="badge {% if o.status == 'received' %}b-ok{% else %}b-warn{% endif %}">{{ o.status }}</span></td>
+                <td class="num"><span class="badge b-info">+{{ o.quantity }}</span></td>
+                <td class="num">{{ o.current_stock }}</td>
+                <td>
+                    <span class="badge {% if o.status == 'received' %}b-ok{% else %}b-warn{% endif %}">
+                        <span class="badge-dot"></span>{{ o.status }}
+                    </span>
+                </td>
                 <td>
                     {% if o.status == 'pending' %}
-                    <form method="post" action="{{ url_for('admin_confirm_supplier', soid=o.supplier_order_id) }}">
-                        <button class="btn btn-success" type="submit">Confirm Arrival (+Stock)</button>
-                    </form>
+                        <form method="post" action="{{ url_for('admin_confirm_supplier', soid=o.supplier_order_id) }}" style="margin:0;">
+                            <button class="btn btn-success btn-sm" type="submit">Confirm Arrival (+Stock)</button>
+                        </form>
                     {% else %}
-                    <small>{{ o.received_at }}</small>
+                        <span class="muted" style="font-size:0.8rem;">{{ o.received_at }}</span>
                     {% endif %}
                 </td>
             </tr>

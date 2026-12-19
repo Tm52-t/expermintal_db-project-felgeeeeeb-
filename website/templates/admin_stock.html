@@ -1,25 +1,62 @@
 {% extends "base.html" %}
+{% block title %}Admin Stock — Zanussi Lite Store{% endblock %}
 {% block content %}
-<h2>Admin: Stock Tracking &amp; Reorder (A2)</h2>
-<div class="card">
+<div class="page-header">
+    <div>
+        <h2>Admin: Stock Tracking &amp; Reorder (A2)</h2>
+        <p class="page-subtitle">Low-stock and out-of-stock appliances appear at the top for quick supplier replenishment.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('admin_supplier_orders') }}">View Supplier Orders &rarr;</a>
+</div>
+
+<div class="card card-table">
     <table>
-        <thead><tr><th>Product</th><th>Supplier</th><th>Stock / Threshold</th><th>Pending Incoming</th><th>Reorder</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Supplier</th>
+                <th>Stock / Threshold</th>
+                <th>Pending Incoming</th>
+                <th>Reorder</th>
+            </tr>
+        </thead>
         <tbody>
         {% for i in items %}
+            {% set img = product_img(i.product_id) %}
             <tr>
-                <td><strong>{{ i.name }}</strong></td>
+                <td>
+                    <div class="item-cell">
+                        {% if img %}
+                            <img class="thumb" src="{{ img }}" alt="{{ i.name }}">
+                        {% endif %}
+                        <div>
+                            <strong>{{ i.name }}</strong>
+                            <div class="muted" style="font-size:0.78rem;">{{ i.category }}</div>
+                        </div>
+                    </div>
+                </td>
                 <td>{{ i.supplier_name }}</td>
                 <td>
-                    {% if i.stock == 0 %}<span class="badge b-err">0 / {{ i.reorder_level }} (Out)</span>
-                    {% elif i.stock <= i.reorder_level %}<span class="badge b-warn">{{ i.stock }} / {{ i.reorder_level }} (Low)</span>
-                    {% else %}<span class="badge b-ok">{{ i.stock }} / {{ i.reorder_level }}</span>{% endif %}
+                    {% if i.stock == 0 %}
+                        <span class="badge b-err"><span class="badge-dot"></span>0 / {{ i.reorder_level }} (Out)</span>
+                    {% elif i.stock <= i.reorder_level %}
+                        <span class="badge b-warn"><span class="badge-dot"></span>{{ i.stock }} / {{ i.reorder_level }} (Low)</span>
+                    {% else %}
+                        <span class="badge b-ok"><span class="badge-dot"></span>{{ i.stock }} / {{ i.reorder_level }}</span>
+                    {% endif %}
                 </td>
-                <td>{{ i.pending_qty }}</td>
+                <td class="num">
+                    {% if i.pending_qty > 0 %}
+                        <span class="badge b-info">+{{ i.pending_qty }} pending</span>
+                    {% else %}
+                        <span class="muted">0</span>
+                    {% endif %}
+                </td>
                 <td>
-                    <form class="row" method="post" action="{{ url_for('admin_reorder') }}">
+                    <form class="row" method="post" action="{{ url_for('admin_reorder') }}" style="align-items:center; flex-wrap:nowrap;">
                         <input type="hidden" name="product_id" value="{{ i.product_id }}">
-                        <input type="number" name="quantity" value="8" min="1" style="width:70px; margin:0;">
-                        <button class="btn btn-primary" type="submit">Order</button>
+                        <input type="number" name="quantity" value="8" min="1" style="width:74px; margin:0;" aria-label="Reorder quantity for {{ i.name }}">
+                        <button class="btn btn-primary btn-sm" type="submit">Order</button>
                     </form>
                 </td>
             </tr>

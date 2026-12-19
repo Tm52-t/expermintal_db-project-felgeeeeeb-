@@ -1,18 +1,63 @@
 {% extends "base.html" %}
+{% block title %}{{ p.name }} — Zanussi Lite Store{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('catalog') }}">&larr; Back to Catalog</a></p>
+{% set img = product_img(p.product_id) %}
+<a class="back-link" href="{{ url_for('catalog') }}">&larr; Back to Catalog</a>
+
 <div class="card">
-    <span class="badge b-ok">{{ p.category }}</span>
-    <h1 style="margin:8px 0;">{{ p.name }}</h1>
-    <p>{{ p.description }}</p>
-    <p>Supplier: <strong>{{ p.supplier_name }}</strong> &bull; Stock: <strong>{{ p.stock }}</strong></p>
-    <h2>{{ "{:,.2f}".format(p.price) }} EGP</h2>
-    {% if session.get('role') != 'admin' %}
-    <form class="row" method="post" action="{{ url_for('cart_add') }}">
-        <input type="hidden" name="product_id" value="{{ p.product_id }}">
-        <input type="number" name="quantity" value="1" min="1" max="{{ [p.stock, 1]|max }}" style="width:90px;">
-        <button class="btn btn-primary" type="submit" {% if p.stock == 0 %}disabled{% endif %}>Add to Cart</button>
-    </form>
-    {% endif %}
+    <div class="product-detail-grid">
+        <div class="product-media product-media-lg">
+            <span class="product-cat-tag">{{ p.category }}</span>
+            {% if img %}
+                <img src="{{ img }}" alt="{{ p.name }}">
+            {% else %}
+                <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                </svg>
+            {% endif %}
+        </div>
+
+        <div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <span class="badge b-info">{{ p.category }}</span>
+                {% if p.stock == 0 %}
+                    <span class="badge b-err"><span class="badge-dot"></span>Out of Stock</span>
+                {% elif p.stock <= p.reorder_level %}
+                    <span class="badge b-warn"><span class="badge-dot"></span>Low Stock ({{ p.stock }})</span>
+                {% else %}
+                    <span class="badge b-ok"><span class="badge-dot"></span>In Stock ({{ p.stock }})</span>
+                {% endif %}
+                {% if not p.is_active %}
+                    <span class="badge b-err">Inactive</span>
+                {% endif %}
+            </div>
+
+            <h1 style="margin:0 0 10px; font-size:1.75rem; line-height:1.2; letter-spacing:-0.02em;">{{ p.name }}</h1>
+            <p class="muted" style="margin:0 0 18px; font-size:0.95rem;">{{ p.description }}</p>
+
+            <div class="demo-box" style="margin:0 0 20px;">
+                <div><strong>Supplier:</strong> {{ p.supplier_name }}</div>
+                <div><strong>Available Stock:</strong> {{ p.stock }} units (reorder threshold: {{ p.reorder_level }})</div>
+            </div>
+
+            <div style="margin-bottom:20px;">
+                <span class="product-price" style="font-size:2rem;">{{ "{:,.2f}".format(p.price) }}</span>
+                <span class="product-currency" style="font-size:0.9rem; margin-left:4px;">EGP</span>
+            </div>
+
+            {% if session.get('role') != 'admin' %}
+            <form class="row" method="post" action="{{ url_for('cart_add') }}" style="align-items:center;">
+                <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                <input type="number" name="quantity" value="1" min="1" max="{{ [p.stock, 1]|max }}" style="width:92px; margin-top:0;" aria-label="Quantity">
+                <button class="btn btn-primary" type="submit" style="flex:1; max-width:240px;" {% if p.stock == 0 %}disabled{% endif %}>
+                    {{ 'Out of Stock' if p.stock == 0 else 'Add to Cart' }}
+                </button>
+            </form>
+            {% else %}
+            <a class="btn btn-outline" href="{{ url_for('admin_products', edit=p.product_id) }}">Edit Product in Admin</a>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

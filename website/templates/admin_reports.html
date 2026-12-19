@@ -1,46 +1,165 @@
 {% extends "base.html" %}
+{% block title %}Admin Analytical Reports — Zanussi Lite Store{% endblock %}
 {% block content %}
-<h2>Admin: Analytical Reports (A5)</h2>
+<div class="page-header">
+    <div>
+        <h2>Admin: Analytical Reports (A5)</h2>
+        <p class="page-subtitle">Live SQL aggregations excluding cancelled orders, protected against join fan-out.</p>
+    </div>
+</div>
 
-<div class="card">
-    <h3 style="margin-top:0;">1. Sales Summary</h3>
-    <p><strong>Orders:</strong> {{ sales.total_orders }} &bull; <strong>Gross Sales:</strong> {{ "{:,.2f}".format(sales.gross_sales) }} EGP &bull; <strong>Discounts:</strong> -{{ "{:,.2f}".format(sales.total_discounts) }} EGP &bull; <strong>Net Revenue:</strong> {{ "{:,.2f}".format(sales.net_revenue) }} EGP</p>
+<!-- KPI Stat Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card kpi-info">
+        <div class="kpi-label">Total Orders</div>
+        <div class="kpi-value">{{ sales.total_orders }}</div>
+        <div class="kpi-sub">Active non-cancelled orders</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Gross Sales</div>
+        <div class="kpi-value">{{ "{:,.2f}".format(sales.gross_sales) }}</div>
+        <div class="kpi-sub">EGP before promo discounts</div>
+    </div>
+    <div class="kpi-card kpi-warn">
+        <div class="kpi-label">Total Discounts</div>
+        <div class="kpi-value">-{{ "{:,.2f}".format(sales.total_discounts) }}</div>
+        <div class="kpi-sub">EGP saved via promo codes</div>
+    </div>
+    <div class="kpi-card kpi-ok">
+        <div class="kpi-label">Net Revenue</div>
+        <div class="kpi-value">{{ "{:,.2f}".format(sales.net_revenue) }}</div>
+        <div class="kpi-sub">EGP net collected</div>
+    </div>
+</div>
+
+<div class="card card-table">
+    <h3>1. Monthly Sales Breakdown</h3>
     <table>
-        <thead><tr><th>Month</th><th>Orders</th><th>Gross Sales</th></tr></thead>
-        <tbody>{% for m in monthly %}<tr><td>{{ m.month }}</td><td>{{ m.orders }}</td><td>{{ "{:,.2f}".format(m.gross) }} EGP</td></tr>{% endfor %}</tbody>
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Orders</th>
+                <th style="text-align:right;">Gross Sales</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for m in monthly %}
+            <tr>
+                <td><strong>{{ m.month }}</strong></td>
+                <td class="num">{{ m.orders }}</td>
+                <td class="num" style="text-align:right;"><strong>{{ "{:,.2f}".format(m.gross) }} EGP</strong></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3" class="muted">No sales recorded yet.</td></tr>
+        {% endfor %}
+        </tbody>
     </table>
 </div>
 
 <div class="grid-2">
-    <div class="card">
-        <h3 style="margin-top:0;">2. Top Customers</h3>
+    <div class="card card-table">
+        <h3>2. Top Customers</h3>
         <table>
-            <thead><tr><th>Customer</th><th>Orders</th><th>Net Spent</th></tr></thead>
-            <tbody>{% for c in top_customers %}<tr><td>{{ c.full_name }}</td><td>{{ c.orders }}</td><td><strong>{{ "{:,.2f}".format(c.net_spent) }} EGP</strong></td></tr>{% endfor %}</tbody>
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Orders</th>
+                    <th style="text-align:right;">Net Spent</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for c in top_customers %}
+                <tr>
+                    <td>
+                        <strong>{{ c.full_name }}</strong>
+                        <div class="muted" style="font-size:0.78rem;">{{ c.email }}</div>
+                    </td>
+                    <td class="num">{{ c.orders }}</td>
+                    <td class="num" style="text-align:right;"><strong>{{ "{:,.2f}".format(c.net_spent) }} EGP</strong></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="muted">No customer orders yet.</td></tr>
+            {% endfor %}
+            </tbody>
         </table>
     </div>
-    <div class="card">
-        <h3 style="margin-top:0;">3. Best Sellers</h3>
+
+    <div class="card card-table">
+        <h3>3. Best Sellers</h3>
         <table>
-            <thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead>
-            <tbody>{% for b in best_sellers %}<tr><td>{{ b.name }}</td><td>{{ b.units_sold }}</td><td>{{ "{:,.2f}".format(b.revenue) }} EGP</td></tr>{% endfor %}</tbody>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Units</th>
+                    <th style="text-align:right;">Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in best_sellers %}
+                <tr>
+                    <td>
+                        <strong>{{ b.name }}</strong>
+                        <div class="muted" style="font-size:0.78rem;">{{ b.category }}</div>
+                    </td>
+                    <td class="num"><span class="badge b-info">{{ b.units_sold }}</span></td>
+                    <td class="num" style="text-align:right;">{{ "{:,.2f}".format(b.revenue) }} EGP</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="muted">No items sold yet.</td></tr>
+            {% endfor %}
+            </tbody>
         </table>
     </div>
 </div>
 
 <div class="grid-2">
-    <div class="card">
-        <h3 style="margin-top:0;">4. Pending Supplier Orders</h3>
+    <div class="card card-table">
+        <h3>4. Pending Supplier Orders</h3>
         <table>
-            <thead><tr><th>#</th><th>Product</th><th>Supplier</th><th>Qty</th></tr></thead>
-            <tbody>{% for s in pending_so %}<tr><td>#{{ s.supplier_order_id }}</td><td>{{ s.product_name }}</td><td>{{ s.supplier_name }}</td><td>+{{ s.quantity }}</td></tr>{% endfor %}</tbody>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Supplier</th>
+                    <th style="text-align:right;">Qty</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for s in pending_so %}
+                <tr>
+                    <td class="num">#{{ s.supplier_order_id }}</td>
+                    <td><strong>{{ s.product_name }}</strong></td>
+                    <td>{{ s.supplier_name }}</td>
+                    <td class="num" style="text-align:right;"><span class="badge b-warn">+{{ s.quantity }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">All supplier orders have been received.</td></tr>
+            {% endfor %}
+            </tbody>
         </table>
     </div>
-    <div class="card">
-        <h3 style="margin-top:0;">5. Promo Code Usage</h3>
+
+    <div class="card card-table">
+        <h3>5. Promo Code Usage</h3>
         <table>
-            <thead><tr><th>Code</th><th>Used</th><th>Total Discount</th></tr></thead>
-            <tbody>{% for p in promo_usage %}<tr><td><code>{{ p.code }}</code></td><td>{{ p.times_used }}</td><td>-{{ "{:,.2f}".format(p.total_discount) }} EGP</td></tr>{% endfor %}</tbody>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Used</th>
+                    <th style="text-align:right;">Total Discount</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in promo_usage %}
+                <tr>
+                    <td><code>{{ p.code }}</code></td>
+                    <td class="num">{{ p.times_used }}</td>
+                    <td class="num" style="text-align:right; color:var(--ok-fg);">-{{ "{:,.2f}".format(p.total_discount) }} EGP</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="muted">No promo codes found.</td></tr>
+            {% endfor %}
+            </tbody>
         </table>
     </div>
 </div>

@@ -1,14 +1,21 @@
 {% extends "base.html" %}
+{% block title %}Sign Up — Zanussi Lite Store{% endblock %}
 {% block content %}
-<div class="card" style="max-width:520px; margin:20px auto;">
-    <h2 style="margin-top:0;">Customer Sign Up</h2>
+<div class="card auth-card" style="max-width:520px;">
+    <h2 style="margin:0 0 6px; font-size:1.45rem;">Customer Sign Up</h2>
+    <p class="muted" style="margin:0 0 20px; font-size:0.88rem;">Create your account to save items, apply promo codes, and track orders.</p>
     <form method="post">
-        <label>Full Name<input type="text" name="full_name" required></label>
-        <label>Email<input type="email" name="email" required></label>
-        <label>Phone<input type="text" name="phone" required></label>
-        <label>Shipping Address<input type="text" name="address" required></label>
-        <label>Password<input type="password" name="password" minlength="6" required></label>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Create Account</button>
+        <label>Full Name<input type="text" name="full_name" placeholder="Sara Hassan" required></label>
+        <div class="grid-2" style="gap:12px;">
+            <label>Email<input type="email" name="email" placeholder="you@example.com" required></label>
+            <label>Phone<input type="text" name="phone" placeholder="+2010..." required></label>
+        </div>
+        <label>Shipping Address<input type="text" name="address" placeholder="Street, District, City" required></label>
+        <label>Password<input type="password" name="password" minlength="6" placeholder="At least 6 characters" required></label>
+        <button class="btn btn-primary" style="width:100%; padding:11px; margin-top:4px;" type="submit">Create Account</button>
     </form>
+    <p class="muted" style="font-size:0.84rem; text-align:center; margin:16px 0 0;">
+        Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </p>
 </div>
 {% endblock %}

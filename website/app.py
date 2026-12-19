@@ -48,6 +48,15 @@ def admin_required(fn):
     return wrap
 
 
+def product_img(pid):
+    for ext in ("jpg", "png", "webp"):
+        rel = f"images/products/product_{pid}.{ext}"
+        full = os.path.join(app.static_folder, rel)
+        if os.path.exists(full):
+            return url_for("static", filename=rel)
+    return None
+
+
 @app.context_processor
 def inject_counts():
     cart_qty = 0
@@ -55,7 +64,7 @@ def inject_counts():
         with get_db().cursor() as cur:
             cur.execute("SELECT COALESCE(SUM(quantity), 0) AS q FROM cart_items WHERE user_id=%s", (session["user_id"],))
             cart_qty = int(cur.fetchone()["q"])
-    return {"nav_cart_qty": cart_qty}
+    return {"nav_cart_qty": cart_qty, "product_img": product_img}
 
 
 # --- C2: Catalog & Product Search (Customers + Admins + Visitors) ------------

@@ -1,28 +1,71 @@
 {% extends "base.html" %}
+{% block title %}My Past Orders — Zanussi Lite Store{% endblock %}
 {% block content %}
-<h2>My Past Orders</h2>
-{% for o in orders %}
-<div class="card">
-    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-        <strong>Order #{{ o.order_id }} &mdash; {{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</strong>
-        <span><span class="badge b-ok">{{ o.status }}</span> &bull; {{ o.payment_method }}</span>
+<div class="page-header">
+    <div>
+        <h2>My Past Orders</h2>
+        <p class="page-subtitle">Historical unit prices, shipping addresses, and promo discounts are preserved per order.</p>
     </div>
-    <p style="font-size:0.86rem; color:#475569;">Ship to: {{ o.shipping_address }}</p>
+</div>
+
+{% for o in orders %}
+<div class="card card-table">
+    <div class="order-header">
+        <div>
+            <strong style="font-size:1rem;">Order #{{ o.order_id }}</strong>
+            <span class="muted" style="font-size:0.84rem; margin-left:8px;">{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            <div class="muted" style="font-size:0.82rem; margin-top:2px;">Ship to: {{ o.shipping_address }}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge {% if o.status == 'cancelled' %}b-err{% elif o.status == 'confirmed' %}b-warn{% else %}b-ok{% endif %}">
+                <span class="badge-dot"></span>{{ o.status }}
+            </span>
+            <span class="badge b-info">{{ o.payment_method }}</span>
+        </div>
+    </div>
+
     <table>
-        <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th style="text-align:right;">Subtotal</th>
+            </tr>
+        </thead>
         <tbody>
         {% for it in items_map.get(o.order_id, []) %}
-            <tr><td>{{ it.name }}</td><td>{{ it.quantity }}</td><td>{{ "{:,.2f}".format(it.unit_price) }}</td><td>{{ "{:,.2f}".format(it.quantity * it.unit_price) }}</td></tr>
+            {% set img = product_img(it.product_id) %}
+            <tr>
+                <td>
+                    <div class="item-cell">
+                        {% if img %}
+                            <img class="thumb" src="{{ img }}" alt="{{ it.name }}" style="width:36px; height:36px;">
+                        {% endif %}
+                        <span>{{ it.name }}</span>
+                    </div>
+                </td>
+                <td class="num">{{ it.quantity }}</td>
+                <td class="num">{{ "{:,.2f}".format(it.unit_price) }} EGP</td>
+                <td class="num" style="text-align:right;">{{ "{:,.2f}".format(it.quantity * it.unit_price) }} EGP</td>
+            </tr>
         {% endfor %}
         </tbody>
     </table>
-    <p style="text-align:right; margin-bottom:0;">
-        Subtotal: {{ "{:,.2f}".format(o.subtotal) }} EGP
-        {% if o.promo_code %} | Promo <code>{{ o.promo_code }}</code>: -{{ "{:,.2f}".format(o.discount_amount) }} EGP{% endif %}
-        | <strong>Paid: {{ "{:,.2f}".format(o.final_total) }} EGP</strong>
-    </p>
+
+    <div class="order-footer">
+        <span class="muted num">Subtotal: {{ "{:,.2f}".format(o.subtotal) }} EGP</span>
+        {% if o.promo_code %}
+            <span style="color:var(--ok-fg);" class="num">Promo <code>{{ o.promo_code }}</code>: -{{ "{:,.2f}".format(o.discount_amount) }} EGP</span>
+        {% endif %}
+        <strong class="num" style="font-size:1.02rem;">Paid: {{ "{:,.2f}".format(o.final_total) }} EGP</strong>
+    </div>
 </div>
 {% else %}
-<div class="card"><p>No orders yet.</p></div>
+<div class="card empty-state">
+    <h3>No orders yet</h3>
+    <p>Once you complete checkout, your order history will appear here.</p>
+    <a class="btn btn-primary" href="{{ url_for('catalog') }}">Browse Appliances</a>
+</div>
 {% endfor %}
 {% endblock %}

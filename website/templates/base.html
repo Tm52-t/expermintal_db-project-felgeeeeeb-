@@ -1,45 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Zanussi Lite Store{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('zanussi-theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header>
-    <div class="wrap">
-        <a class="brand" href="{{ url_for('catalog') }}"><span>ZANUSSI</span> Lite Store</a>
-        <nav>
-            <a href="{{ url_for('catalog') }}">Catalog</a>
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="{{ url_for('catalog') }}">
+            <span class="brand-mark">ZANUSSI</span>
+            <span>Lite Store</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Main navigation">
+            <a href="{{ url_for('catalog') }}" class="{% if request.endpoint in ('catalog', 'product_detail') %}active{% endif %}">Catalog</a>
             {% if session.get('role') == 'customer' %}
-                <a href="{{ url_for('cart') }}">Cart ({{ nav_cart_qty }})</a>
-                <a href="{{ url_for('orders') }}">My Orders</a>
-                <a href="{{ url_for('profile') }}">Profile</a>
+                <a href="{{ url_for('orders') }}" class="{% if request.endpoint == 'orders' %}active{% endif %}">My Orders</a>
+                <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a>
             {% elif session.get('role') == 'admin' %}
-                <a href="{{ url_for('admin_products') }}">Products</a>
-                <a href="{{ url_for('admin_stock') }}">Stock</a>
-                <a href="{{ url_for('admin_supplier_orders') }}">Supplier Orders</a>
-                <a href="{{ url_for('admin_promos') }}">Promos</a>
-                <a href="{{ url_for('admin_reports') }}">Reports</a>
-                <a href="{{ url_for('profile') }}">Profile</a>
+                <a href="{{ url_for('admin_products') }}" class="{% if request.endpoint == 'admin_products' %}active{% endif %}">Products</a>
+                <a href="{{ url_for('admin_stock') }}" class="{% if request.endpoint == 'admin_stock' %}active{% endif %}">Stock</a>
+                <a href="{{ url_for('admin_supplier_orders') }}" class="{% if request.endpoint == 'admin_supplier_orders' %}active{% endif %}">Supplier Orders</a>
+                <a href="{{ url_for('admin_promos') }}" class="{% if request.endpoint == 'admin_promos' %}active{% endif %}">Promos</a>
+                <a href="{{ url_for('admin_reports') }}" class="{% if request.endpoint == 'admin_reports' %}active{% endif %}">Reports</a>
+                <a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a>
             {% else %}
-                <a href="{{ url_for('login') }}">Login</a>
-                <a href="{{ url_for('signup') }}">Sign Up</a>
+                <a href="{{ url_for('login') }}" class="{% if request.endpoint == 'login' %}active{% endif %}">Login</a>
+                <a href="{{ url_for('signup') }}" class="{% if request.endpoint == 'signup' %}active{% endif %}">Sign Up</a>
             {% endif %}
             {% if session.get('user_id') %}
-                <form method="post" action="{{ url_for('logout') }}" style="display:inline;">
-                    <button type="submit">Logout ({{ session['full_name'].split()[0] }})</button>
+                <form method="post" action="{{ url_for('logout') }}" style="display:inline; margin:0;">
+                    <button class="nav-btn" type="submit">Logout ({{ session['full_name'].split()[0] }})</button>
                 </form>
             {% endif %}
         </nav>
+
+        <div class="header-actions">
+            {% if session.get('role') == 'customer' %}
+                <a href="{{ url_for('cart') }}" class="cart-pill {% if request.endpoint in ('cart', 'checkout') %}active{% endif %}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span>Cart ({{ nav_cart_qty }})</span>
+                </a>
+            {% endif %}
+            <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark and light mode" title="Toggle theme">
+                <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
     </div>
 </header>
+
 <main class="wrap">
     {% for cat, msg in get_flashed_messages(with_categories=true) %}
-        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        <div class="alert alert-{{ cat }}" role="status">{{ msg }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
 </main>
+
+<script>
+    function toggleTheme() {
+        var root = document.documentElement;
+        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('zanussi-theme', next); } catch (e) {}
+    }
+</script>
 </body>
 </html>

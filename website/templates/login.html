@@ -1,15 +1,24 @@
 {% extends "base.html" %}
+{% block title %}Sign In — Zanussi Lite Store{% endblock %}
 {% block content %}
-<div class="card" style="max-width:440px; margin:20px auto;">
-    <h2 style="margin-top:0;">Sign In</h2>
+<div class="card auth-card">
+    <h2 style="margin:0 0 6px; font-size:1.45rem;">Sign In</h2>
+    <p class="muted" style="margin:0 0 20px; font-size:0.88rem;">Access your orders, cart, or admin dashboard.</p>
     <form method="post">
-        <label>Email<input type="email" name="email" required></label>
-        <label>Password<input type="password" name="password" required></label>
-        <button class="btn btn-primary" style="width:100%;" type="submit">Log In</button>
+        <label>Email
+            <input type="email" name="email" placeholder="you@example.com" required>
+        </label>
+        <label>Password
+            <input type="password" name="password" placeholder="Enter your password" required>
+        </label>
+        <button class="btn btn-primary" style="width:100%; padding:11px; margin-top:4px;" type="submit">Log In</button>
     </form>
-    <p style="font-size:0.85rem; color:#475569; margin-top:14px;">
-        Demo Admin: <code>admin@zanussi.eg</code> / <code>Admin@123</code><br>
-        Demo Customer: <code>sara@example.com</code> / <code>Customer@123</code>
+    <p class="muted" style="font-size:0.84rem; text-align:center; margin:16px 0 0;">
+        New customer? <a href="{{ url_for('signup') }}">Create an account</a>
     </p>
+    <div class="demo-box">
+        <div><strong>Demo Admin:</strong> <code>admin@zanussi.eg</code> / <code>Admin@123</code></div>
+        <div><strong>Demo Customer:</strong> <code>sara@example.com</code> / <code>Customer@123</code></div>
+    </div>
 </div>
 {% endblock %}
