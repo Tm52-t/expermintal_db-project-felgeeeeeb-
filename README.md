@@ -1,7 +1,9 @@
 # Zanussi Lite — Compact E-Commerce Order Processing System (`project-20261217-lite`)
 
 A streamlined, easy-to-present **8-table (3NF / BCNF)** implementation of the **E-Commerce Order Processing System** for **Zanussi Home Appliances**, covering every Admin (`A1`–`A5`), Customer (`C1`–`C5`), and Database (`D1`–`D3`) requirement.
-
+## student 
+-name: Taha
+-ID:2304236
 ## Files
 - `database_DDL.sql` — 8 normalized tables, `CHECK` constraints, and 8 triggers (`SIGNAL SQLSTATE '45000'`).
 - `database_DML.sql` — Demo users, suppliers, 8 Zanussi appliances, promo codes, supplier orders, customer orders, and cart items.
